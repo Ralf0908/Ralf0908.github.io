@@ -1,0 +1,112 @@
+---
+// Die Startseite – wird von src/pages/index.astro (DE) und src/pages/en/index.astro (EN) benutzt.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import portrait from '../assets/ralf-becker.jpeg';
+import { useTranslations, localePath, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Alle Projekte dieser Sprache, sortiert nach "order"
+const projects = (await getCollection('projects', (p) => p.id.startsWith(`${lang}/`))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const github = 'https://github.com/Ralf0908';
+const altPath = localePath(lang === 'de' ? 'en' : 'de', '/');
+---
+
+<Base lang={lang} title="Ralf Becker" description={t('hero.text')} altPath={altPath}>
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <p class="section-label">{t('hero.kicker')}</p>
+          <h1>
+            <span class="hello">{t('hero.hello')}</span>
+            <span class="name">Ralf Becker</span>
+          </h1>
+          <p>{t('hero.text')}</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="#projects">{t('hero.cta.projects')}</a>
+            <a class="btn" href={github}><Icon name="github" size={18} /> {t('hero.cta.github')}</a>
+          </div>
+        </div>
+        <!-- Foto mit Eckmarken wie auf einer technischen Zeichnung -->
+        <figure class="portrait">
+          <Image src={portrait} alt={t('hero.photo')} width={560} height={560} loading="eager" />
+        </figure>
+      </div>
+      <div class="dimension">Rev. A · 2026</div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="container about-grid">
+      <div>
+        <p class="section-label">01</p>
+        <h2 class="section-title">{t('about.title')}</h2>
+        <p>{t('about.p1')}</p>
+      </div>
+      <div class="note">
+        <p class="section-label">{t('about.thesis.label')}</p>
+        <p>{t('about.thesis')}</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="container">
+      <p class="section-label">02</p>
+      <h2 class="section-title">{t('projects.title')}</h2>
+      <p class="section-intro">{t('projects.intro')}</p>
+      <div class="cards">
+        {
+          projects.map((p) => {
+            const slug = p.id.split('/')[1];
+            return (
+              <a class="card" href={localePath(lang, `/projects/${slug}/`)}>
+                <div class="card-top">
+                  <span class="card-icon">
+                    <Icon name={p.data.icon} />
+                  </span>
+                  <span class={`status status-${p.data.status}`}>{t(`status.${p.data.status}`)}</span>
+                </div>
+                <h3>{p.data.title}</h3>
+                <p>{p.data.summary}</p>
+                <ul class="tags">
+                  {p.data.tags.map((tag) => (
+                    <li>{tag}</li>
+                  ))}
+                </ul>
+                <span class="more">{t('projects.more')} →</span>
+              </a>
+            );
+          })
+        }
+        <div class="card card-soon">
+          <span class="card-icon"><Icon name="gear" /></span>
+          <h3>{t('soon.title')}</h3>
+          <p>{t('soon.text')}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="container">
+      <p class="section-label">03</p>
+      <h2 class="section-title">{t('contact.title')}</h2>
+      <p class="section-intro">{t('contact.text')}</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={github}><Icon name="github" size={18} /> github.com/Ralf0908</a>
+      </div>
+    </div>
+  </section>
+</Base>

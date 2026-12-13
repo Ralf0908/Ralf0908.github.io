@@ -1,0 +1,14 @@
+# Abhängigkeiten (werden mit "npm install" neu geladen)
+node_modules/
+
+# Build-Ausgabe (wird von GitHub Actions erzeugt)
+dist/
+.astro/
+
+# Lokale Einstellungen von Claude
+.claude/
+
+# Logs und System-Dateien
+npm-debug.log*
+.DS_Store
+Thumbs.db

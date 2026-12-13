@@ -1,0 +1,17 @@
+---
+// Creates one page per file in src/content/projects/en/ at /en/projects/<filename>/
+import { getCollection } from 'astro:content';
+import ProjectPage from '../../../components/ProjectPage.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects', (p) => p.id.startsWith('en/'));
+  return entries.map((entry) => ({
+    params: { slug: entry.id.split('/')[1] },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+
+<ProjectPage lang="en" entry={entry} />

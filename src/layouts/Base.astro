@@ -1,0 +1,86 @@
+---
+// Grundgerüst jeder Seite: <head>, Navigation, Fußzeile, Hell/Dunkel-Modus.
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { useTranslations, localePath, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string;
+  altPath: string; // dieselbe Seite in der anderen Sprache
+}
+
+const { lang, title, description = '', altPath } = Astro.props;
+const t = useTranslations(lang);
+const home = localePath(lang, '/');
+const repoUrl = 'https://github.com/Ralf0908/Ralf0908.github.io';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang={lang === 'de' ? 'en' : 'de'} href={altPath} />
+    <!-- Läuft sofort, damit die Seite nicht kurz hell aufblitzt -->
+    <script is:inline>
+      const saved = localStorage.getItem('theme');
+      const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="logo" href={home} aria-label="Ralf Becker">
+          <span class="logo-box">RB</span>
+          <span class="logo-name">Ralf Becker</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href={`${home}#about`}>{t('nav.about')}</a>
+          <a href={`${home}#projects`}>{t('nav.projects')}</a>
+          <a href={`${home}#contact`}>{t('nav.contact')}</a>
+        </nav>
+        <div class="header-tools">
+          <div class="lang-switch">
+            {lang === 'de' ? <span aria-current="true">DE</span> : <a href={altPath} hreflang="de">DE</a>}
+            <span class="sep">/</span>
+            {lang === 'en' ? <span aria-current="true">EN</span> : <a href={altPath} hreflang="en">EN</a>}
+          </div>
+          <button class="theme-btn" type="button" aria-label={t('theme.toggle')} title={t('theme.toggle')}>
+            <span class="icon-sun"><Icon name="sun" size={18} /></span>
+            <span class="icon-moon"><Icon name="moon" size={18} /></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© {new Date().getFullYear()} Ralf Becker</span>
+        <span>
+          {t('footer.built')} <a href={repoUrl}>GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.querySelector('.theme-btn');
+      btn?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        localStorage.setItem('theme', next);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+---
+// Erzeugt für jede Datei in src/content/projects/de/ eine Seite unter /projects/<dateiname>/
+import { getCollection } from 'astro:content';
+import ProjectPage from '../../components/ProjectPage.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects', (p) => p.id.startsWith('de/'));
+  return entries.map((entry) => ({
+    params: { slug: entry.id.split('/')[1] },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+
+<ProjectPage lang="de" entry={entry} />

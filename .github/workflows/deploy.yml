@@ -1,0 +1,52 @@
+# GitHub Actions: Bei jedem Push auf "main" baut GitHub die Seite
+# und veröffentlicht sie auf GitHub Pages. Den Verlauf siehst du im Repo unter "Actions".
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # erlaubt auch einen manuellen Start im Actions-Tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest # ja: GitHub baut deine Seite auf einem Linux-Rechner
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@v4
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Seite bauen
+        run: npm run build
+
+      - name: Ergebnis hochladen
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Auf GitHub Pages veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v4

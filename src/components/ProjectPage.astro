@@ -1,0 +1,44 @@
+---
+// Vorlage für eine Projekt-Detailseite. Der Inhalt kommt aus der Markdown-Datei.
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { useTranslations, localePath, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  entry: CollectionEntry<'projects'>;
+}
+const { lang, entry } = Astro.props;
+const t = useTranslations(lang);
+const { Content } = await render(entry);
+const slug = entry.id.split('/')[1];
+const other: Lang = lang === 'de' ? 'en' : 'de';
+const dateText = entry.data.date?.toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', {
+  year: 'numeric',
+  month: 'long',
+});
+---
+
+<Base
+  lang={lang}
+  title={`${entry.data.title} · Ralf Becker`}
+  description={entry.data.summary}
+  altPath={localePath(other, `/projects/${slug}/`)}
+>
+  <article class="project-page container">
+    <a class="back" href={localePath(lang, '/#projects')}>{t('project.back')}</a>
+    <header class="project-head">
+      <span class={`status status-${entry.data.status}`}>{t(`status.${entry.data.status}`)}</span>
+      <h1>{entry.data.title}</h1>
+      <div class="project-meta">
+        {dateText && <span>{t('project.started')}: {dateText}</span>}
+        <ul class="tags" style="margin:0">
+          {entry.data.tags.map((tag) => <li>{tag}</li>)}
+        </ul>
+      </div>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
